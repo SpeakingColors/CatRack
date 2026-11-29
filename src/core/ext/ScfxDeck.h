@@ -2,6 +2,7 @@
 // changes, brake, backspin and the scratch moves. Core copied from scratchcatduo-vst (same author, same licence). Pure C++.
 #pragma once
 #include "ScfxAnalysis.h"
+#include <algorithm>
 #include <memory>
 #include <atomic>
 #include <array>
@@ -25,8 +26,11 @@ class Deck {
 public:
     static constexpr double kPlatterRevPerSec = 100.0 / 3.0 / 60.0;   // 33 1/3 rpm is normal speed
 
+    // Seconds of input kept for Capture and scratching back in time. The plugin keeps 60 s; CatRack sets 20 s
+    // (several units may sit in one rack) with setRingSeconds before prepare().
+    void setRingSeconds(double s) { ringSeconds = std::max(1.0, s); }
     void prepare(double hostSr) {
-        fs = hostSr; ringSize = (size_t)(hostSr * 20.0); ringL.assign(ringSize, 0.f); ringR.assign(ringSize, 0.f); writeIdx = 0; headA.store(0);
+        fs = hostSr; ringSize = (size_t)(hostSr * ringSeconds); ringL.assign(ringSize, 0.f); ringR.assign(ringSize, 0.f); writeIdx = 0; headA.store(0);
         vel = 0; for (auto& g : grains) g.on = false; hopCnt = 0; gateG = 1.f;
     }
     // Returns the track that was loaded before, so the caller can free it off the audio thread.
@@ -250,6 +254,7 @@ private:
     std::shared_ptr<const Track> trk;
     Source src = Source::File; bool live = false;
     std::vector<float> ringL, ringR; size_t ringSize = 0; unsigned long long writeIdx = 0;
+    double ringSeconds = 60.0;
     std::atomic<unsigned long long> headA { 0 };
     bool loopTrackOn = true;
     double pos = 0, vel = 0;

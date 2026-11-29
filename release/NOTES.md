@@ -2,6 +2,8 @@
 
 This zip holds the installers for Windows (.exe) and macOS (.pkg), the Linux Flatpak extension and a plain .vst3 tarball, the PDF manual, INSTALL.txt, LICENSE and SHA256SUMS. Everything works offline.
 
+**0.1.4:** the rack's copies of Pawltec, LapCat2A, Scratch Cat FX and Shimmer Reverb are brought up to date with the standalone plugins (Pawltec: smoother tube stage with anti-aliasing, its latency goes from 40 to 72 samples; LapCat2A: the newer cell and tube code). PunchPaw keeps its 0 to 5 ms lookahead. Sound changes are small; not checked by ear yet.
+
 **0.1.3:** Purr Drive, Purr Trans and Purr Fuzz now run at 4x oversampling with zero latency; aliasing at full drive is down from -33 to -43 dB to -64 to -83 dB.
 
 **What is in this version:** 28 of the 31 units shown in the design are built in (Cat Spacer, Stretch Cat and Copycat are standalone plugins, not rack units). 23 factory chains. New since 0.1.0: Meowximizer, Cat Crusher, Fat Cat, Meowbass, Shimmer Reverb, Shimmer Delay, Hairball and Scratch Cat FX, units with more than nine controls get a page switch, a new instance opens with the Start Here chain. The units run as built-in code; CatRack never loads other plugin files.

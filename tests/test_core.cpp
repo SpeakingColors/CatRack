@@ -122,7 +122,7 @@ static void testLatencyMeasured()
     r2.process (a.data(), b.data(), 4096, c2);
     int n = 0; for (size_t i = 0; i < a.size(); ++i) if (std::fabs (a[i]) > 0.0008f) ++n;
     std::printf ("  pair latency %d, samples above threshold %d\n", g2.totalLat, n);
-    CHECK (g2.totalLat == pp::Compressor::latencyFor (fs), "a pair reports the larger lane latency");
+    CHECK (g2.totalLat == pp::Compressor::latencyFor (fs, pp::Compressor::kLookMaxMs), "a pair reports the larger lane latency");
     CHECK (n >= 1 && n <= 3 && std::abs (peakIndex (a) - 200 - g2.totalLat) <= 2, "both lanes of a pair arrive at the same time (one clean click, no echo)");
 }
 
@@ -407,7 +407,7 @@ static void testPunchLookahead()
     {
         pp::Compressor c; pp::Params p;
         p.thrDb = -30.0f; p.slope = 0.05f; p.ceilDb = 0.0f; p.manual = true; p.atkMs = 1.0f; p.relMs = 100.0f; p.lookMs = look;
-        c.prepare (fs); c.setParams (p); c.snapParams();
+        c.setLookMaxMs (pp::Compressor::kLookMaxMs); c.prepare (fs); c.setParams (p); c.snapParams();
         std::vector<float> l (4800, 0.0f), r (4800, 0.0f);
         for (int i = 1000; i < 4800; ++i) { l[i] = r[i] = 0.9f * std::sin (0.1f * (float) i); }
         c.process (l.data(), r.data(), 4800, false);

@@ -124,7 +124,7 @@ struct Params
     bool manual = false;           // manual attack and release instead of auto
     float atkMs = 10.0f;           // 0.1..100
     float relMs = 150.0f;          // 10..2000
-    float lookMs = 0.0f;           // 0..5: how far ahead of the audio the detector listens (rack addition)
+    float lookMs = 0.0f;           // 0..5 ms: how far ahead of the audio the detector listens (needs setLookMaxMs before prepare)
 };
 
 class Compressor
@@ -134,10 +134,14 @@ public:
     static constexpr int kL = 4 * kM + 1;         // FIR length at 4x
     static constexpr int kLatency = kM;           // latency of the ceiling stage alone
     static constexpr int kXR = 2048;              // input history ring for the lookahead (power of two)
-    static constexpr float kLookMaxMs = 5.0f;     // the audio is always delayed by this much, so the latency never changes
-    static int lookMaxSamples (double fs) { return std::min (kXR - 8, (int) std::lround (fs * kLookMaxMs * 0.001)); }
-    // Total latency in samples at the host rate: lookahead delay (fixed at the maximum) plus the ceiling stage.
-    static int latencyFor (double fs) { return kM + lookMaxSamples (fs); }
+    static constexpr float kLookMaxMs = 5.0f;     // largest lookahead any host may reserve
+    // The audio is always delayed by the reserved maximum, so the latency never changes when lookMs moves.
+    // Default 0 (PunchPaw plugin): no lookahead, no extra delay, bit for bit the original behaviour.
+    // CatRack reserves 5 ms with setLookMaxMs (5) before prepare.
+    static int lookMaxSamples (double fs, float maxMs) { return std::min (kXR - 8, (int) std::lround (fs * std::max (0.0f, std::min (kLookMaxMs, maxMs)) * 0.001)); }
+    // Total latency in samples at the host rate: reserved lookahead plus the ceiling stage.
+    static int latencyFor (double fs, float maxMs) { return kM + lookMaxSamples (fs, maxMs); }
+    void setLookMaxMs (float ms) { lookMax = ms; }   // call before prepare()
     int latencySamples() const { return kM + lmax; }
     static constexpr int kRing = 64;              // history ring for dry and wet (power of two, > kM + taps)
     static constexpr int kCRing = 256;            // oversampled correction ring (power of two, > kL + 4)
@@ -147,7 +151,7 @@ public:
     void prepare (double sampleRate)
     {
         fs = (float) sampleRate;
-        lmax = lookMaxSamples (sampleRate);
+        lmax = lookMaxSamples (sampleRate, lookMax);
         kr = 1.0f - std::exp (-1.0f / (0.008f * fs));       // 8 ms RMS window
         kvu = 1.0f - std::exp (-1.0f / (0.065f * fs));      // meter ballistics
         ks = 1.0f - std::exp (-1.0f / (0.005f * fs));       // 5 ms parameter smoothing
@@ -373,7 +377,8 @@ private:
     std::array<float, kL> h {};
     std::array<std::array<float, kRing>, 2> ring {}, dry {};
     std::array<std::array<float, kCRing>, 2> cring {};
-    int wr = 0, cw = 0, xw = 0, lmax = 240;
+    int wr = 0, cw = 0, xw = 0, lmax = 0;
+    float lookMax = 0.0f;
     std::array<std::array<float, kXR>, 2> xr {};
 };
 } // namespace pp

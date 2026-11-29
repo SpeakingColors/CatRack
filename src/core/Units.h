@@ -141,7 +141,7 @@ struct PawUnit : IUnit
     {
         p.lowB = v[0] / 12.0f * 10.0f; p.hiB = v[1] / 12.0f * 10.0f; p.hiA = v[2] / 12.0f * 10.0f; p.lowA = v[3] / 12.0f * 10.0f;
         p.bw = v[4] / 10.0f; p.lowF = std::max (0, std::min (3, (int) std::lround (v[5]))); p.hiF = 3; p.attF = 1;
-        p.tube = 0.0f; p.out = 5.0f; p.bypass = false; c.setParams (p);
+        p.tube = 0.0f; p.out = 5.0f; p.bypass = false; p.limit = false; c.setParams (p);   // no 0 dBFS limiter between rack units: the rack keeps float headroom
     }
     void process (float* l, float* r, int n) override { c.process (l, r, n); }
     int latency() const override { return c.latency(); }
@@ -166,7 +166,7 @@ struct FetUnit : IUnit
 struct PunchUnit : IUnit
 {
     pp::Compressor c; pp::Params p;
-    void prepare (double fs, int) override { c.prepare (fs); c.setParams (p); }
+    void prepare (double fs, int) override { c.setLookMaxMs (pp::Compressor::kLookMaxMs); c.prepare (fs); c.setParams (p); }   // the rack reserves the full 5 ms lookahead
     void reset() override { c.reset(); }
     // punch, ceiling, release, lookahead (the detector listens this many ms ahead of the audio), soft clip, mix
     void setParams (const float* v) override
@@ -653,6 +653,7 @@ struct ScrUnit : IUnit
     scfx::Engine eng; scfx::FxParams fp; bool lastBrake = false, lastBack = false;
     void prepare (double sr, int) override
     {
+        eng.deck.setRingSeconds (20.0);              // the rack keeps 20 s of input (the plugin keeps 60 s)
         eng.prepare (sr);
         float z[1024] {}, o[1024] {};
         eng.process (fp, 1024, z, z, o, o);          // sizes the engine's work buffers now, not on the audio thread
