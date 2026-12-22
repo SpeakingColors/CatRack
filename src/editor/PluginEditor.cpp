@@ -1,3 +1,4 @@
+#include "WoodData.h"
 #include "PluginEditor.h"
 #include "Widgets.h"
 #include "Views.h"
@@ -24,40 +25,17 @@ struct Mul32
     }
 };
 
-Image makeWood (uint32_t seed, bool edgeRight)
+Image makeWood (uint32_t, bool edgeRight)
 {
-    const int w = 104, h = 1280;
-    Image img (Image::ARGB, w, h, true);
-    Graphics g (img);
-    Mul32 r { seed };
-    g.fillAll (Colour (0xff3d2210));
-    for (int x = 0; x < w; ++x)
-    {
-        const double a = r.next();
-        g.setColour (Colour::fromFloatRGBA (123 / 255.0f, 74 / 255.0f, 38 / 255.0f, (float) (0.40 * (0.4 + 0.6 * a))));
-        g.fillRect (x, 0, 1, h);
-        if (r.next() < 0.35)
-        {
-            const float al = (float) (0.75 * r.next());
-            const double y0 = r.next() * h;
-            const double len = h * (0.2 + 0.6 * r.next());
-            g.setColour (Colour::fromFloatRGBA (90 / 255.0f, 52 / 255.0f, 25 / 255.0f, al));
-            g.fillRect ((float) x, (float) y0, 1.0f, (float) len);
-        }
-        if (r.next() < 0.12)
-        {
-            g.setColour (Colours::black.withAlpha (0.35f));
-            g.fillRect (x, 0, 1, h);
-        }
-    }
-    g.setColour (Colours::black);
-    g.fillRect (edgeRight ? 0 : w - 3, 0, 3, h);
-    return img;
+    // The Studio 87 walnut from cat-ui (WoodData.h is copied from cat-ui/include/catui). Left cheek gets the left image.
+    static const Image imgL = ImageFileFormat::loadFrom (catui::woodData::left, (size_t) catui::woodData::leftSize);
+    static const Image imgR = ImageFileFormat::loadFrom (catui::woodData::right, (size_t) catui::woodData::rightSize);
+    return edgeRight ? imgL : imgR;
 }
 
 std::unique_ptr<Drawable> makeLogo()
 {
-    static const char* svg = R"(<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><path d="M8 6 L24 22 H40 L56 6 L60 36 Q60 58 32 60 Q4 58 4 36 Z" fill="#FF7BB1"/><path d="M12 14 L21 23 H14 Z M52 14 L43 23 H50 Z" fill="#FBBDD0"/><ellipse cx="22" cy="36" rx="4" ry="5" fill="#16171a"/><ellipse cx="42" cy="36" rx="4" ry="5" fill="#16171a"/><path d="M29 44 H35 L32 48 Z" fill="#16171a"/><path d="M32 48 Q28 53 24 50 M32 48 Q36 53 40 50" stroke="#16171a" stroke-width="2" fill="none"/><path d="M2 40 H14 M2 46 H14 M62 40 H50 M62 46 H50" stroke="#FBBDD0" stroke-width="1.6"/></svg>)";
+    static const char* svg = R"(<svg xmlns="http://www.w3.org/2000/svg" viewBox="-232 -22 464 440"><path d="M-210 0 L-81 74 Q0 40 81 74 L210 0 L208 185 C200 300 105 365 0 395 C-105 365 -200 300 -208 185 Z" fill="#0E0D0C" stroke="#F4EFE6" stroke-width="12" stroke-linejoin="round"/><path d="M153 164 C105 153 50 193 33 243 C88 255 144 223 153 164 Z" fill="#F4EFE6"/><path d="M-153 164 C-105 153 -50 193 -33 243 C-88 255 -144 223 -153 164 Z" fill="#F4EFE6"/></svg>)";
     if (auto xml = XmlDocument::parse (svg)) return Drawable::createFromSVG (*xml);
     return {};
 }
