@@ -4,7 +4,7 @@
 namespace layout
 {
 struct Rc { float x, y, w, h; };
-constexpr int W = 1200, H = 640;
+constexpr int W = 1200, H = 614;      // the footer strip of the first mockups (26 px) is left out
 constexpr float cheek = 52.0f, mainX = 52.0f, mainW = 1096.0f;
 constexpr float hdrH = 46.0f, footY = 614.0f, footH = 26.0f, bodyY = 46.0f, bodyH = 568.0f;
 constexpr float rackX = 52.0f, rackW = 716.0f, detX = 768.0f, detW = 288.0f, metX = 1056.0f, metW = 92.0f;

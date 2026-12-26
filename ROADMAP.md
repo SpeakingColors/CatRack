@@ -1,6 +1,6 @@
 # CatRack roadmap
 
-Version 0.1.4 is a test build. This list says plainly what the approved mockup (`docs/mockup/CatRack.html`) shows that this version does not do, and what is approximate or unverified.
+This list says plainly what the approved mockup (`docs/mockup/CatRack.html`) shows that this version does not do, and what is approximate or unverified.
 
 ## Done in 0.1.4
 - Unit cores synced with the standalone plugins: Pawltec (ADAA tube stage, latency 40 to 72 samples; the rack turns its 0 dBFS output limiter off so units keep headroom), LapCat2A (newer cell and tube code; the rack uses the 4x, linked mode as before), Scratch Cat FX deck and Shimmer Reverb (same sound). PunchPaw's lookahead moved into the PunchPaw plugin core as an option that is off there, so both repos now share one file. `src/core/ext/SOURCES.md` lists where every copied core comes from.

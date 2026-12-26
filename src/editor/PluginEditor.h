@@ -18,7 +18,7 @@ public:
     void loadPresetForTesting (const juce::String& name);
     void selectForTesting (int slot);
 
-    static constexpr int kW = 1200, kH = 640;
+    static constexpr int kW = 1200, kH = 614;
 
 private:
     CatRackProcessor& proc;

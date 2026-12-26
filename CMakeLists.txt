@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 # The release workflow rewrites this version from the tag (sed), so menu, installer and release agree.
-project(CatRack VERSION 0.1.5)
+project(CatRack VERSION 0.1.6)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -26,6 +26,7 @@ juce_add_binary_data(CatRAssets SOURCES
 set_target_properties(CatRAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 juce_add_plugin(CatRack
+    ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icon/catrack-512.png" ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icon/catrack-256.png"
     COMPANY_NAME "Studio 87"
     PLUGIN_MANUFACTURER_CODE Stu8
     PLUGIN_CODE Rack
@@ -35,7 +36,7 @@ juce_add_plugin(CatRack
     NEEDS_MIDI_OUTPUT FALSE
     VST3_CATEGORIES Fx
     COPY_PLUGIN_AFTER_BUILD FALSE
-    ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/assets/icon.png"
+
     PRODUCT_NAME "CatRack")
 
 set(CATR_SOURCES

@@ -164,8 +164,8 @@ static int selfTest (const juce::File& fixture)
     {
         std::unique_ptr<juce::AudioProcessorEditor> ed (b.createEditor());
         auto* pe = dynamic_cast<CatRackEditor*> (ed.get());
-        ed->setSize (600, 320);
-        ed->setSize (1800, 960);
+        ed->setSize (600, 307);
+        ed->setSize (1800, 921);
         if (pe != nullptr) { pe->selectForTesting (2); pe->tickForTesting (3); pe->openDialogForTesting ("add"); }
         check (ed->getWidth() == 1800 && pe != nullptr, "editor creates, selects and resizes with a mixed chain");
     }
@@ -197,7 +197,7 @@ int main (int argc, char** argv)
     std::unique_ptr<juce::AudioProcessorEditor> ed (proc.createEditor());
     auto* pe = dynamic_cast<CatRackEditor*> (ed.get());
     const double sc = argc > 2 ? juce::String (argv[2]).getDoubleValue() : 1.0;
-    ed->setSize (juce::roundToInt (1200 * sc), juce::roundToInt (640 * sc));
+    ed->setSize (juce::roundToInt (1200 * sc), juce::roundToInt (614 * sc));
     const juce::String presetName = argc > 6 ? juce::String (argv[6]) : juce::String ("Start Here");
     if (pe != nullptr) pe->loadPresetForTesting (presetName);
     const juce::String dialog = argc > 4 ? juce::String (argv[4]) : juce::String ("none");

@@ -1,6 +1,6 @@
 # Release build: Windows installer (.exe), macOS installer (.pkg), Linux Flatpak extension (for Flatpak DAWs) and a plain
 # .vst3 tarball, plus the PDF manual, all in one zip on the GitHub release. Run by pushing a tag like v0.1.0, or by hand
-# (workflow_dispatch) with a tag to publish a pre-release, or with no tag to only build the same zip as an artifact.
+# (workflow_dispatch) with a tag to publish a release, or with no tag to only build the same zip as an artifact.
 name: release
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Publish a pre-release with this tag (for example v0.1.0). Leave empty to only build.'
+        description: 'Publish a release with this tag (for example v0.1.0). Leave empty to only build.'
         required: false
         default: ''
       skip_macos:
@@ -62,7 +62,7 @@ jobs:
       - name: Stage files
         run: |
           mkdir -p stage/vst3
-          find build -type d -name "*.vst3" -print0 | while IFS= read -r -d '' v; do echo "VST3: $v"; cp -r "$v" "stage/vst3/"; done
+          for v in build/*_artefacts/Release/VST3/*.vst3; do echo "VST3: $v"; cp -r "$v" "stage/vst3/"; done
           [ -d "stage/vst3/$PRODUCT.vst3" ] || { echo "missing the VST3 bundle"; ls stage/vst3; exit 1; }
           cp manual/*.pdf "stage/$NAME-manual.pdf"
       - name: Installer (Inno Setup)
@@ -71,6 +71,17 @@ jobs:
           iscc="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
           [ -f "$iscc" ] || { choco install innosetup -y --no-progress; }
           "$iscc" "//DName=$NAME" "//DProduct=$PRODUCT" "//DVersion=$ver" packaging/windows.iss
+      - name: Install it and load the installed plugin
+        timeout-minutes: 15
+        run: |
+          MSYS2_ARG_CONV_EXCL='*' "Output/$NAME-Setup.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+          p="/c/Program Files/Common Files/VST3/$PRODUCT.vst3"; find "$p" -type f
+          [ -f "$p/Contents/x86_64-win/$PRODUCT.vst3" ] || { echo "::error::the installer did not install the plugin"; exit 1; }
+          curl -fsSL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip
+          echo "c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab  pv.zip" | sha256sum -c -
+          7z x -y pv.zip > /dev/null
+          set +e; ./pluginval.exe --strictness-level 5 --validate-in-process --skip-gui-tests --timeout-ms 120000 --validate "C:\\Program Files\\Common Files\\VST3\\$PRODUCT.vst3" 2>&1 | tee pv.log; code=${PIPESTATUS[0]}
+          tail -n 4 pv.log | while IFS= read -r l; do echo "::notice::${l:0:300}"; done; exit "$code"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: windows
@@ -96,7 +107,7 @@ jobs:
           ver="${TAGIN:-$GITHUB_REF_NAME}"; ver="${ver#v}"; echo "$ver" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || ver=0.0.1
           id="io.github.speakingcolors.$(echo "$NAME" | tr 'A-Z' 'a-z')"
           mkdir -p root/vst3 root/app root/doc
-          find build -type d -name "*.vst3" -print0 | while IFS= read -r -d '' v; do echo "VST3: $v"; cp -R "$v" root/vst3/; done
+          for v in build/*_artefacts/Release/VST3/*.vst3; do echo "VST3: $v"; cp -R "$v" root/vst3/; done
           [ -d "root/vst3/$PRODUCT.vst3" ] || { echo "missing the VST3 bundle"; ls root/vst3; exit 1; }
           osacompile -o "root/app/Uninstall $PRODUCT.app" packaging/macos-uninstall.applescript
           cp assets/icon.icns "root/app/Uninstall $PRODUCT.app/Contents/Resources/applet.icns"; touch "root/app/Uninstall $PRODUCT.app"
@@ -109,7 +120,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: macos
-          path: "*.pkg"
+          path: "${{ env.NAME }}-macOS.pkg"
 
   linux-native:
     runs-on: ubuntu-24.04
@@ -122,7 +133,7 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel 4
           mkdir -p tarroot out
-          find build -type d -name "*.vst3" -print0 | while IFS= read -r -d '' v; do echo "VST3: $v"; cp -r "$v" tarroot/; done
+          for v in build/*_artefacts/Release/VST3/*.vst3; do echo "VST3: $v"; cp -r "$v" tarroot/; done
           [ -d "tarroot/$PRODUCT.vst3" ] || { echo "missing the VST3 bundle"; ls tarroot; exit 1; }
           cp assets/icon.png "tarroot/$PRODUCT.png"
           tar -C tarroot -czf "out/$NAME-linux-vst3.tar.gz" .
@@ -217,7 +228,7 @@ jobs:
           if ls parts/macos/*.pkg >/dev/null 2>&1; then cp parts/macos/*.pkg "$d/macos/"; echo "MACOS=yes" >> "$GITHUB_ENV"; else rmdir "$d/macos"; echo "MACOS=no" >> "$GITHUB_ENV"; fi
           cp parts/linux-native/* parts/flatpak-*/* parts/linux-setup/* "$d/linux/"
           chmod +x "$d/linux/$NAME-Setup"      # artifacts lose this; zip keeps it, and so does extracting on Linux
-          cp parts/manual/*.pdf "$d/"; cp LICENSE "$d/"
+          cp parts/manual/*.pdf "$d/"; cp LICENSE LOGO.txt "$d/"
           cp packaging/INSTALL.txt "$d/INSTALL.txt"
           (cd "$d" && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum > SHA256SUMS)
           zip -r "$d.zip" "$d"
@@ -238,5 +249,5 @@ jobs:
         run: |
           cp release/NOTES.md notes.md
           if [ "$MACOS" = "no" ]; then printf '\n\n**The macOS installer is not in this build** (the macOS runner was skipped). Windows and Linux files are complete. A rerun with macOS will add it.\n' >> notes.md; fi
-          if gh release view "$TAG" >/dev/null 2>&1; then gh release upload "$TAG" "$ZIP" --clobber; gh release edit "$TAG" --notes-file notes.md; exit 0; fi
-          gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" --prerelease --title "$PRODUCT $TAG (test build)" --notes-file notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then gh release upload "$TAG" "$ZIP" --clobber; gh release edit "$TAG" --prerelease=false --latest --title "$PRODUCT $TAG" --notes-file release/NOTES.md; exit 0; fi
+          gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" --latest --title "$PRODUCT $TAG" --notes-file release/NOTES.md
