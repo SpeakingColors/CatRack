@@ -1,4 +1,4 @@
-Free and open source rack: up to 12 effect units in one window, in any order, with parallel pairs, by Studio 87 (VST3 and standalone app).
+Free and open source rack: up to 12 effect units in one window, in any order, with parallel pairs, by Studio 87 (VST3, on Linux also a small app).
 
 **New in v0.1.6**
 - Walnut wood and the newer Studio 87 cat head, no footer strip

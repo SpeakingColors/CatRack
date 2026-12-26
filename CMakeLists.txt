@@ -25,12 +25,16 @@ juce_add_binary_data(CatRAssets SOURCES
     assets/fonts/JetBrainsMono-Regular.ttf)
 set_target_properties(CatRAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+set(S87_FORMATS VST3)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    list(APPEND S87_FORMATS Standalone)   # the app the Linux installer adds to the menu
+endif()
 juce_add_plugin(CatRack
     ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icon/catrack-512.png" ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icon/catrack-256.png"
     COMPANY_NAME "Studio 87"
     PLUGIN_MANUFACTURER_CODE Stu8
     PLUGIN_CODE Rack
-    FORMATS VST3
+    FORMATS ${S87_FORMATS}
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
