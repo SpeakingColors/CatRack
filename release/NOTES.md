@@ -1,5 +1,7 @@
 **Test build (pre-release).** CatRack is a free, open source rack plugin (VST3) by Studio 87: up to 12 effect units in one window, in any order, with parallel pairs, bypass, solo and mute per unit, in and out meters in dB, and factory plus your own chain presets. It collects nothing and never uses the network.
 
+**New in 0.1.5:** on Linux there is now one file to double click, `linux/CatRack-Setup`. It installs the plugin, the app and the manual, also for DAWs from Flathub, without a password. No sound changes.
+
 This zip holds the installers for Windows (.exe) and macOS (.pkg), the Linux Flatpak extension and a plain .vst3 tarball, the PDF manual, INSTALL.txt, LICENSE and SHA256SUMS. Everything works offline.
 
 **0.1.4:** the rack's copies of Pawltec, LapCat2A, Scratch Cat FX and Shimmer Reverb are brought up to date with the standalone plugins (Pawltec: smoother tube stage with anti-aliasing, its latency goes from 40 to 72 samples; LapCat2A: the newer cell and tube code). PunchPaw keeps its 0 to 5 ms lookahead. Sound changes are small; not checked by ear yet.

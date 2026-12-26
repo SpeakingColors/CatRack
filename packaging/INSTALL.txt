@@ -27,17 +27,15 @@ macOS
   Remove: open "Uninstall CatRack" in the Applications folder. It asks if you also want your saved presets deleted
   (default is Keep).
 
-Linux, DAW installed as a Flatpak (for example Bitwig, Reaper or Ardour from Flathub)
-  1. Your DAW should use the org.freedesktop.Platform 25.08 runtime (check with: flatpak info <DAW id>, Runtime line).
-  2. Install the file from the linux folder:
-       flatpak install --user linux/CatRack-flatpak-25.08.flatpak
-  3. Restart the DAW and rescan plugins.
-  Remove: flatpak uninstall --user org.freedesktop.LinuxAudio.Plugins.CatRack   (removes the plugin completely)
-
-Linux, DAW installed natively
-  Extract linux/CatRack-linux-vst3.tar.gz into ~/.vst3  (create the folder if needed), then rescan plugins.
-  Remove: delete the CatRack.vst3 folder from ~/.vst3.
-  (Linux has no standard plugin icon, so DAWs show none there. The icon file is inside the tarball as CatRack.png.)
+Linux
+  Extract this zip, open the linux folder and double click CatRack-Setup, then click Install.
+  It puts the VST3 where your DAW looks for it (also for a DAW installed as a Flatpak, like Bitwig on Bazzite),
+  adds the app to your application menu and needs no password and no internet.
+  If your file manager asks whether to run it, say yes (KDE: "Execute" or "Continue").
+  Update: double click the newer CatRack-Setup. Or use Studio 87 Gear Updater, which does it for you.
+  Remove: open CatRack-Setup again and click Remove, or right click CatRack in the application menu > Remove CatRack.
+  The two other files in the linux folder are for Studio 87 Gear Updater and for people who prefer to install by hand:
+  CatRack-linux-vst3.tar.gz (goes in ~/.vst3) and CatRack-flatpak-25.08.flatpak (flatpak install --user FILE).
 
 Your saved presets (kept on remove unless you choose to delete them)
   Windows : %APPDATA%\Studio 87\CatRack\presets
